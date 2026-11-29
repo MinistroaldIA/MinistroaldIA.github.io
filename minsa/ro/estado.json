@@ -1,12 +1,12 @@
 {
- "ultimo_intento": "2026-11-29T08:25",
+ "ultimo_intento": "2026-11-29T09:30",
  "fuentes": {
-  "Datos Abiertos": "leído: archivo publicado Sat, 28 Nov 2026 13:37:08 GMT; corte 27/11/2026 (día anterior a la publicación)",
-  "Consulta Amigable": "leída: corte 28/11/2026 (se usa para las cifras del día)"
+  "Datos Abiertos": "leído: archivo publicado Sun, 29 Nov 2026 13:40:52 GMT; corte 28/11/2026 (día anterior a la publicación)",
+  "Consulta Amigable": "leída: corte 28/11/2026, no más reciente que Datos Abiertos"
  },
  "metodo": "2026-11-19.2",
- "resultado": "nuevo_corte",
- "detalle": "Nuevo corte 28/11/2026 (antes 27/11/2026).",
+ "resultado": "cifras_revisadas",
+ "detalle": "Mismo corte 28/11/2026; 2 cifra(s) revisada(s) respecto de lo publicado.",
  "corte_publicado": "2026-11-28",
  "corte_candidato": "2026-11-28",
  "textos": {
@@ -16,6 +16,6 @@
   "corte_retenido": "Se conservó el corte publicado",
   "recalculo": "Recalculado con el método nuevo"
  },
- "fuente": "Consulta Amigable",
- "ultimo_exito": "2026-11-29T08:25"
+ "fuente": "Datos Abiertos",
+ "ultimo_exito": "2026-11-29T09:30"
 }
