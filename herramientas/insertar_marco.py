@@ -42,6 +42,32 @@ if os.path.isfile(fp):
 URL = P.get("url", "").rstrip("/")
 SITIO = re.sub(r"<[^>]+>", "", P.get("nombre", ""))
 
+# Secciones de la portada que ofrece el menú propio del portal (portal.json «menu» con ruta «#presupuesto», «#nino»…).
+# En la portada el menú las busca en la misma página; en las demás (informes, artículos, reportes) no puede verlas, así
+# que se le dice con window.MC_SIN cuáles no tiene esta entidad (por ejemplo, El Niño solo donde existe ese módulo).
+SECCIONES = [m["ruta"][1:] for m in P.get("menu", []) if str(m.get("ruta", "")).startswith("#") and len(m["ruta"]) > 1]
+MARCA_SIN = re.compile(r"<script data-mc-sin>.*?</script>\n?", re.S)
+
+
+def faltantes(eid):
+    """Secciones del menú que la portada de la entidad no tiene; None si no hay menú con secciones o no hay portada."""
+    fp = os.path.join(RAIZ, eid, "index.html")
+    if not SECCIONES or not os.path.isfile(fp):
+        return None
+    s = open(fp, encoding="utf-8").read()
+    return [x for x in SECCIONES if not re.search(r"(?<![\w-])id\s*=\s*[\"']?" + re.escape(x) + r"(?=[\"'\s>])", s)]
+
+
+def con_sin(s, sin):
+    """Pone (o quita) la lista de secciones que faltan, justo antes del marco. Si la página ya la declara (el día por
+    día la trae del núcleo), se respeta la suya."""
+    if sin is None:
+        return s
+    s = MARCA_SIN.sub("", s)
+    if not sin or re.search(r"window\.MC_SIN\s*=", s) or LINEA not in s:
+        return s
+    return s.replace(LINEA, f"<script data-mc-sin>window.MC_SIN={json.dumps(sin)};</script>" + LINEA, 1)
+
 
 def punto(s):
     """Dónde insertar en el <head>: antes de </head>; si la página no lo cierra (es opcional en HTML), antes de <body> o, si tampoco está, después de <title>."""
@@ -79,6 +105,8 @@ def vista_previa(s, ruta):
 eid = sys.argv[1] if len(sys.argv) > 1 else ""
 if not eid or not os.path.isdir(os.path.join(RAIZ, eid)):
     sys.exit(f"Entidad desconocida: «{eid}»")
+PORTADA = os.path.join(RAIZ, eid, "index.html")
+SIN = faltantes(eid)
 # Todas las páginas de la entidad, en cualquier subcarpeta (ro/, dia/, reportes/, informe/…), y la portada.
 paginas = [os.path.join(RAIZ, "index.html")] + sorted(glob.glob(os.path.join(RAIZ, eid, "**", "*.html"), recursive=True))
 for p in paginas:
@@ -95,6 +123,8 @@ for p in paginas:
                 print(f"sin <head>, no se cambia: {os.path.relpath(p, RAIZ)}")
                 continue
             s = s[:i] + LINEA + "\n" + s[i:]
+    if p not in (os.path.join(RAIZ, "index.html"), PORTADA):   # en la portada el menú ve sus propias secciones
+        s = con_sin(s, SIN)
     if s != s0:
         escribir(p, s)
         print(f"marco y vista previa al día: {os.path.relpath(p, RAIZ)}")
