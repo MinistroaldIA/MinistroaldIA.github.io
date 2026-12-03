@@ -280,6 +280,17 @@
    "no_certificado": 312433800.14,
    "riesgo": 695824920.03,
    "riesgo_hist": 164785332.29
+  },
+  "2026-12-02": {
+   "publicado": "2026-12-03T09:53",
+   "fuente": "Datos Abiertos",
+   "corte_detalle": "2026-12-02",
+   "PIM": 10383557134.0,
+   "DEVENGADO": 9147139047.92,
+   "saldo": 1236418086.08,
+   "no_certificado": 303947623.61,
+   "riesgo": 685020293.52,
+   "riesgo_hist": 167214298.82
   }
  },
  "revisiones": [
