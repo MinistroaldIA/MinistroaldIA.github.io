@@ -291,6 +291,17 @@
    "no_certificado": 303947623.61,
    "riesgo": 685020293.52,
    "riesgo_hist": 167214298.82
+  },
+  "2026-12-03": {
+   "publicado": "2026-12-04T08:43",
+   "fuente": "Consulta Amigable",
+   "corte_detalle": "2026-12-02",
+   "PIM": 10383557134.0,
+   "DEVENGADO": 9156021445.08,
+   "saldo": 1227535688.92,
+   "no_certificado": 305284877.36,
+   "riesgo": 695253334.33,
+   "riesgo_hist": 170048131.0
   }
  },
  "revisiones": [
