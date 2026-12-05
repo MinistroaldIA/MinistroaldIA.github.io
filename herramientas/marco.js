@@ -71,6 +71,7 @@
     historico: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2"/>',
     pares: '<path d="M4 20V10M9 20V4M15 20v-8M20 20V7"/><path d="M2 20h20"/>',
     deuda: '<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19"/><path d="M6 15h4"/>',
+    obras: '<path d="M3 21h18"/><path d="M5 21V11h6v10"/><path d="M13 21V7h6v14"/><path d="M13 7 9 3H5l4 4"/><path d="M15.5 11h1M15.5 14h1M15.5 17h1"/>',
     liquidez: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>'
   };
   // solo: 'e' = solo escritorio, 'c' = solo celular
