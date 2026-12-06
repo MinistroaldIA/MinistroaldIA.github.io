@@ -614,6 +614,24 @@
    "despues": 163689308.17,
    "motivo": "Las cifras del día pasaron de Consulta Amigable a Datos Abiertos; el ritmo y el detalle de Datos Abiertos pasaron del 03/12/2026 al 04/12/2026.",
    "tipo": "fuente"
+  },
+  {
+   "registrado": "2026-12-06T09:35",
+   "corte": "2026-12-05",
+   "indicador": "Riesgo estimado (ejecución reciente)",
+   "antes": 689383093.74,
+   "despues": 687469200.29,
+   "motivo": "Las cifras del día pasaron de Consulta Amigable a Datos Abiertos; el ritmo y el detalle de Datos Abiertos pasaron del 04/12/2026 al 05/12/2026.",
+   "tipo": "fuente"
+  },
+  {
+   "registrado": "2026-12-06T09:35",
+   "corte": "2026-12-05",
+   "indicador": "Riesgo según patrones 2023–2025",
+   "antes": 167275040.86,
+   "despues": 167421530.4,
+   "motivo": "Las cifras del día pasaron de Consulta Amigable a Datos Abiertos; el ritmo y el detalle de Datos Abiertos pasaron del 04/12/2026 al 05/12/2026.",
+   "tipo": "fuente"
   }
  ]
 }
