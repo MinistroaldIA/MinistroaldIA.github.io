@@ -1,12 +1,12 @@
 {
- "ultimo_intento": "2026-12-17T13:10",
+ "ultimo_intento": "2026-12-17T17:15",
  "fuentes": {
   "Datos Abiertos": "leído: archivo publicado Thu, 17 Dec 2026 13:48:56 GMT; corte 16/12/2026 (día anterior a la publicación)",
   "Consulta Amigable": "leída: corte 16/12/2026, no más reciente que Datos Abiertos"
  },
  "metodo": "2026-11-19.2",
- "resultado": "nuevo_corte",
- "detalle": "Nuevo corte 16/12/2026 (antes 15/12/2026).",
+ "resultado": "sin_cambios",
+ "detalle": "Consulta sin corte nuevo: se mantiene el corte 16/12/2026 y sus totales.",
  "corte_publicado": "2026-12-16",
  "corte_candidato": "2026-12-16",
  "textos": {
@@ -17,5 +17,5 @@
   "recalculo": "Recalculado con el método nuevo"
  },
  "fuente": "Datos Abiertos",
- "ultimo_exito": "2026-12-17T13:10"
+ "ultimo_exito": "2026-12-17T17:15"
 }
