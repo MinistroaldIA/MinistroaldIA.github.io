@@ -1,7 +1,7 @@
 {
- "corte": "2026-12-17",
- "corte_txt": "17/12/2026",
- "publicado": "Fri, 18 Dec 2026 13:40:08 GMT",
+ "corte": "2026-12-18",
+ "corte_txt": "18/12/2026",
+ "publicado": "Sat, 19 Dec 2026 13:42:22 GMT",
  "pim": 11859549475.0,
  "devengado": 10965239817.09,
  "saldo": 894309657.9099998,
@@ -14,7 +14,7 @@
   "saldo por devengar = PIM − devengado",
   "sin certificar = PIM − certificado",
   "PIM y devengado con valores",
-  "la web muestra el corte 17/12/2026",
+  "la web muestra el corte 18/12/2026",
   "la web muestra el PIM del pliego",
   "el Excel trae los valores calculados y sin errores"
  ]
