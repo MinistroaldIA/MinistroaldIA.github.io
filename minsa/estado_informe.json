@@ -1,10 +1,10 @@
 {
- "corte": "2026-12-19",
- "corte_txt": "19/12/2026",
- "publicado": "Sun, 20 Dec 2026 13:53:13 GMT",
+ "corte": "2026-12-20",
+ "corte_txt": "20/12/2026",
+ "publicado": "Mon, 21 Dec 2026 13:51:08 GMT",
  "pim": 11859549475.0,
- "devengado": 11062415459.84,
- "saldo": 797134015.1600001,
+ "devengado": 11063852166.17,
+ "saldo": 795697308.83,
  "ok": true,
  "controles": [
   "ninguna UE del archivo fuera del padrón",
@@ -14,7 +14,7 @@
   "saldo por devengar = PIM − devengado",
   "sin certificar = PIM − certificado",
   "PIM y devengado con valores",
-  "la web muestra el corte 19/12/2026",
+  "la web muestra el corte 20/12/2026",
   "la web muestra el PIM del pliego",
   "el Excel trae los valores calculados y sin errores"
  ]
