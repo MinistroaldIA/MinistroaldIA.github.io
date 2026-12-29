@@ -3,14 +3,17 @@
 
 Agrega el marco común (menú y efectos: herramientas/marco.css, portal.js y marco.js) a las páginas de una entidad y a la
 portada, genera herramientas/portal.js desde herramientas/portal.json (identidad propia de cada portal) y agrega la vista
-previa al compartir (imagen herramientas/compartir.png, título y descripción de cada página).
+previa al compartir (imagen herramientas/compartir.png, título y descripción de cada página). Si portal.json trae
+"politica_contenido": true, pone además en cada página la lista de lo que puede ejecutar y a dónde puede conectarse.
 
 Uso: python herramientas/insertar_marco.py <id>
 Las páginas del informe las genera el núcleo y se reemplazan en cada actualización; esta herramienta vuelve a poner esas
 líneas en su <head>. Si una página ya las tiene, no la toca; si tiene la línea anterior del marco (sin portal.js), la
 reemplaza. Se puede correr las veces que haga falta.
 """
+import base64
 import glob
+import hashlib
 import html
 import json
 import os
@@ -33,7 +36,7 @@ P = {}
 fp = os.path.join(RAIZ, "herramientas", "portal.json")
 if os.path.isfile(fp):
     P = json.load(open(fp, encoding="utf-8"))
-    js = "window.MC_PORTAL = " + json.dumps({k: v for k, v in P.items() if k != "commit"}, ensure_ascii=False) + ";\n"
+    js = "window.MC_PORTAL = " + json.dumps({k: v for k, v in P.items() if k not in ("commit", "politica_contenido")}, ensure_ascii=False) + ";\n"
     fj = os.path.join(RAIZ, "herramientas", "portal.js")
     if not os.path.isfile(fj) or open(fj, encoding="utf-8").read() != js:
         escribir(fj, js)
@@ -102,6 +105,37 @@ def vista_previa(s, ruta):
     return s if i < 0 else s[:i] + meta + s[i:]
 
 
+# Política de contenido (CSP). GitHub Pages no permite cabeceras propias, así que va como <meta> en cada página. Los guiones
+# escritos dentro de la página se autorizan uno por uno con su huella: si un texto llegara a colar un guion, el navegador no
+# lo ejecuta. Los estilos sí se permiten dentro de la página. La huella se rehace en cada corrida.
+META_CSP = re.compile(r'<meta http-equiv="Content-Security-Policy" content="[^"]*">\n?')
+GUION = re.compile(r"<script\b([^>]*)>(.*?)</script\s*>", re.S | re.I)
+MANEJADOR = re.compile(r"<[a-z][^<>]*\son[a-z]+\s*=", re.I)
+
+
+def politica(s, ruta):
+    """Pone o rehace la política de contenido de la página, justo después de <meta charset>. Es lo último que se cambia."""
+    s = META_CSP.sub("", s)
+    if not P.get("politica_contenido"):
+        return s
+    m = re.search(r"<meta charset=[^>]*>", s, re.I)
+    if not m or MANEJADOR.search(GUION.sub("", s)):
+        # un onclick="…" escrito en la página dejaría de funcionar: esa página queda sin política y se avisa
+        print(f"::warning::Sin política de contenido (falta <meta charset> o hay eventos en el HTML): {ruta}")
+        return s
+    huellas = []
+    for atr, cuerpo in GUION.findall(s):
+        if re.search(r"\bsrc\s*=", atr, re.I) or "application/json" in atr:
+            continue
+        h = "'sha256-" + base64.b64encode(hashlib.sha256(cuerpo.encode("utf-8")).digest()).decode() + "'"
+        if h not in huellas:
+            huellas.append(h)
+    regla = "; ".join(["default-src 'none'", " ".join(["script-src 'self'"] + huellas),
+                       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com", "font-src https://fonts.gstatic.com",
+                       "img-src 'self' data:", "connect-src 'self' https://api.github.com", "base-uri 'none'", "form-action 'none'"])
+    return s[:m.end()] + f'<meta http-equiv="Content-Security-Policy" content="{regla}">\n' + s[m.end():]
+
+
 eid = sys.argv[1] if len(sys.argv) > 1 else ""
 if not eid or not os.path.isdir(os.path.join(RAIZ, eid)):
     sys.exit(f"Entidad desconocida: «{eid}»")
@@ -125,6 +159,7 @@ for p in paginas:
             s = s[:i] + LINEA + "\n" + s[i:]
     if p not in (os.path.join(RAIZ, "index.html"), PORTADA):   # en la portada el menú ve sus propias secciones
         s = con_sin(s, SIN)
+    s = politica(s, os.path.relpath(p, RAIZ))
     if s != s0:
         escribir(p, s)
         print(f"marco y vista previa al día: {os.path.relpath(p, RAIZ)}")
