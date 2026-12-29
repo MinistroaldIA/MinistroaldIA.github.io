@@ -51,8 +51,8 @@ jobs:
       da_publicado: ${{ steps.mef.outputs.da_publicado }}
       da_clave: ${{ steps.mef.outputs.da_clave }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"
       - run: pip install -q requests==2.34.2          # versión fija, igual que la del trabajo «actualizar»
@@ -100,8 +100,8 @@ jobs:
       HAY_NUCLEO: ${{ secrets.KRONOS_DEPLOY_KEY != '' }}
       DA_CLAVE: ${{ needs.vigilar.outputs.da_clave }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"
       - name: Instalar dependencias
@@ -122,13 +122,16 @@ jobs:
           PY
       - name: Traer el núcleo de análisis (repositorio privado)
         if: env.HAY_NUCLEO == 'true'
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
           repository: AlcaldealdIA/kronos-nucleo
           ssh-key: ${{ secrets.KRONOS_DEPLOY_KEY }}
           ref: ${{ inputs.rama_nucleo || 'main' }}
           path: kronos
           persist-credentials: false       # la clave del núcleo no queda guardada en disco durante el resto de la corrida
+      - name: Anotar la versión del núcleo (se publica con las cifras que produce)
+        if: env.HAY_NUCLEO == 'true'
+        run: echo "NUCLEO_COMMIT=$(git -C kronos rev-parse HEAD)" >> "$GITHUB_ENV"
       - name: Herramientas comunes del núcleo (la misma versión en los portales de pliegos)
         # Se copian los archivos de pliegos/portal/herramientas/MANIFIESTO y se prueban. Si pasan, se usan y se guardan en el
         # portal como nueva copia buena; si fallan, o el núcleo no está disponible, se sigue con la copia que ya tiene el portal.
@@ -144,6 +147,7 @@ jobs:
           done < "$C/MANIFIESTO"
           if PYTHONUTF8=1 python herramientas/pruebas_control.py > /tmp/pruebas_comunes.txt 2>&1; then
             tail -1 /tmp/pruebas_comunes.txt
+            echo "HERRAMIENTAS_COMMIT=$NUCLEO_COMMIT" >> "$GITHUB_ENV"      # solo si el control usa esta versión y no la copia anterior
           else
             tail -25 /tmp/pruebas_comunes.txt
             rm -rf herramientas && cp -r /tmp/herr_respaldo herramientas
@@ -151,13 +155,15 @@ jobs:
           fi
       - name: ¿La entidad tiene informe en el núcleo?
         id: nucleo
+        env:
+          ANIO: ${{ steps.ent.outputs.anio }}
         run: |
           if [ "$HAY_NUCLEO" = "true" ] && [ -f "kronos/pliegos/entidades/$P/pliego.json" ]; then echo "si=true" >> "$GITHUB_OUTPUT"; else echo "si=false" >> "$GITHUB_OUTPUT"; fi
-          echo "gasto=kronos/pliegos/entidades/$P/datos/pliego_${P}_gasto_${{ steps.ent.outputs.anio }}.json" >> "$GITHUB_OUTPUT"
+          echo "gasto=kronos/pliegos/entidades/$P/datos/pliego_${P}_gasto_${ANIO}.json" >> "$GITHUB_OUTPUT"
       - name: Reusar el archivo de gasto si ya se leyó esta misma publicación del MEF
         id: cache
         if: steps.nucleo.outputs.si == 'true' && env.DA_CLAVE != 'sin-fecha'
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830  # v4.3.0
         with:
           path: ${{ steps.nucleo.outputs.gasto }}
           key: gasto-${{ matrix.pliego }}-${{ steps.ent.outputs.anio }}-${{ env.DA_CLAVE }}
@@ -167,20 +173,23 @@ jobs:
       - name: Guardar el archivo de gasto para las próximas corridas
         if: steps.nucleo.outputs.si == 'true' && steps.cache.outputs.cache-hit != 'true' && env.DA_CLAVE != 'sin-fecha'
         continue-on-error: true
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830  # v4.3.0
         with:
           path: ${{ steps.nucleo.outputs.gasto }}
           key: gasto-${{ matrix.pliego }}-${{ steps.ent.outputs.anio }}-${{ env.DA_CLAVE }}
       - name: Pruebas de regresión del control (si fallan, no se calcula ni se publica)
         run: python herramientas/pruebas_control.py
       - name: Calcular el control diario de RO
+        env:
+          HAY_INFORME: ${{ steps.nucleo.outputs.si }}
+          GASTO: ${{ steps.nucleo.outputs.gasto }}
         run: |
           # con núcleo: lee el archivo de gasto ya descargado; sin él, el control descarga y filtra Datos Abiertos por su cuenta
           # Código 3 = la fuente disponible trae un corte ANTERIOR al publicado: no se escriben cifras, se conserva el corte
           # publicado y estado.json registra el motivo (se publica solo ese estado). Cualquier otro error detiene la corrida.
           rc=0
-          if [ "${{ steps.nucleo.outputs.si }}" = "true" ]; then
-            python herramientas/tablero_ro.py "$P" --json "${{ steps.nucleo.outputs.gasto }}" || rc=$?
+          if [ "$HAY_INFORME" = "true" ]; then
+            python herramientas/tablero_ro.py "$P" --json "$GASTO" || rc=$?
           else
             python herramientas/tablero_ro.py "$P" || rc=$?
           fi
@@ -191,8 +200,8 @@ jobs:
         if: steps.nucleo.outputs.si == 'true'
         env:
           REHACER: ${{ inputs.rehacer_informe }}
+          GASTO: ${{ steps.nucleo.outputs.gasto }}
         run: |
-          GASTO="${{ steps.nucleo.outputs.gasto }}"
           nuevo=$(python -c "import re;s=open('$GASTO').read(600);print(re.search(r'\"publicado\":\s*\"([^\"]+)\"',s).group(1))")
           previo=$(python -c "import json;print(json.load(open('$P/estado_informe.json')).get('publicado') or '')" 2>/dev/null || echo "")
           echo "archivo del MEF: $nuevo · informe publicado con: $previo"
@@ -231,11 +240,12 @@ jobs:
         env:
           DA_PUB: ${{ needs.vigilar.outputs.da_publicado }}
           CA_FECHA: ${{ needs.vigilar.outputs.ca_fecha }}
+          HAY_INFORME: ${{ steps.nucleo.outputs.si }}
         run: |
           # Si el informe falló, no se da por vista la publicación de Datos Abiertos: la próxima revisión volverá a intentarlo.
           da="$DA_PUB"
           # Tampoco si la entidad tiene informe publicado pero esta corrida no pudo rehacerlo (sin acceso al núcleo).
-          if [ -f /tmp/informe_fallo ] || { [ "${{ steps.nucleo.outputs.si }}" != "true" ] && [ -f "$P/estado_informe.json" ]; }; then da=""; fi
+          if [ -f /tmp/informe_fallo ] || { [ "$HAY_INFORME" != "true" ] && [ -f "$P/estado_informe.json" ]; }; then da=""; fi
           # Si se conservó el corte (fuente anterior), no se da por vista ninguna señal: la próxima revisión reintenta.
           ca="$CA_FECHA"
           if [ -f /tmp/control_retenido ]; then ca=""; da=""; fi
@@ -243,6 +253,8 @@ jobs:
       - name: Marco común en las páginas de la entidad (menú y efectos)
         run: python herramientas/insertar_marco.py "$P"
       - name: Publicar
+        env:
+          SIGLA: ${{ steps.ent.outputs.sigla }}
         run: |
           git config user.name "$(python -c "import json;print(json.load(open('herramientas/portal.json',encoding='utf-8'))['commit'])")"
           git config user.email "noreply@users.noreply.github.com"
@@ -253,7 +265,9 @@ jobs:
           inf=""
           if [ -f "$P/estado_informe.json" ] && ! git diff --cached --quiet -- "$P/index.html"; then inf=" · informe al $(python -c "import json;print(json.load(open('$P/estado_informe.json'))['corte_txt'])")"; fi
           if git diff --cached --quiet -- "$P/ro/historial.csv" "$P/ro/proyectos.json"; then msg="consulta sin corte nuevo"; else msg="corte $(python -c "import json;print(json.load(open('$P/ro/datos.json'))['corte'])")"; fi
-          git commit -m "Control RO ${{ steps.ent.outputs.sigla }}: ${msg}${inf}"
+          nuc=""
+          if [ -n "${NUCLEO_COMMIT:-}" ]; then nuc=" · núcleo ${NUCLEO_COMMIT:0:7}"; fi
+          git commit -m "Control RO ${SIGLA}: ${msg}${inf}${nuc}"
           # se publica en la rama donde corre la tarea (main en el portal; una rama de prueba no toca el sitio)
           ok=0; for i in 1 2 3 4 5; do git pull --rebase -q origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && ok=1 && break; git rebase --abort 2>/dev/null || true; sleep $((5 + RANDOM % 20)); done; [ "$ok" = 1 ]
 

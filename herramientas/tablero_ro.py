@@ -658,6 +658,12 @@ def guardar_estado(out, **kv):
     E.update({"ultimo_intento": ahora, "fuentes": dict(FUENTES), "metodo": METODO}, **kv)
     if kv.get("resultado") in ("nuevo_corte", "cifras_revisadas", "sin_cambios"):
         E["ultimo_exito"] = ahora
+    if kv.get("resultado") != "corte_retenido":        # con el corte retenido, las cifras siguen siendo de la versión anterior
+        nucleo = os.environ.get("HERRAMIENTAS_COMMIT", "")
+        if re.fullmatch(r"[0-9a-f]{40}", nucleo):
+            E["nucleo"] = nucleo
+        else:
+            E.pop("nucleo", None)                      # corrió la copia del portal: no se atribuye a una versión del núcleo
     E["textos"] = {"nuevo_corte": "Nuevo corte", "cifras_revisadas": "Cifras revisadas", "sin_cambios": "Consulta sin cambios",
                    "corte_retenido": "Se conservó el corte publicado", "recalculo": "Recalculado con el método nuevo"}
     json.dump(E, open(ruta, "w", encoding="utf-8"), ensure_ascii=False, indent=1)

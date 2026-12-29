@@ -359,6 +359,24 @@ def _():
         shutil.rmtree(tmp)
 
 
+@prueba("M09", "estado.json guarda la versión del núcleo que produjo las cifras, y no la cambia si el corte se retiene")
+def _():
+    tmp, previo = tempfile.mkdtemp(), os.environ.get("HERRAMIENTAS_COMMIT")
+    leer = lambda: json.load(open(os.path.join(tmp, "estado.json"), encoding="utf-8")).get("nucleo")
+    a, b = "a" * 40, "b" * 40
+    try:
+        for valor, resultado, esperado in ((a, "nuevo_corte", a), (b, "corte_retenido", a), (b, "sin_cambios", b),
+                                           ("$(id)", "nuevo_corte", None), (a, "nuevo_corte", a), ("", "sin_cambios", None)):
+            os.environ["HERRAMIENTAS_COMMIT"] = valor
+            T.guardar_estado(tmp, resultado=resultado)
+            assert leer() == esperado, (valor, resultado, leer())
+    finally:
+        os.environ.pop("HERRAMIENTAS_COMMIT", None)
+        if previo is not None:
+            os.environ["HERRAMIENTAS_COMMIT"] = previo
+        shutil.rmtree(tmp)
+
+
 
 # ------------------------------------------------------------------ N01: cambio de año
 D_ = __import__("datetime").date
