@@ -139,7 +139,6 @@
       var li = '<li' + (v.solo === 'e' ? ' class="mc-solo-escritorio"' : v.solo === 'c' ? ' class="mc-solo-celular"' : '') + ' style="animation-delay:' + (120 + i * 45) + 'ms">';
       if (v.panel) { h += li + '<button type="button" class="' + cls + '" data-panel="' + v.panel + '">' + svg(v.ico || v.k) + v.t + '</button></li>'; return; }
       if (v.k === 'portada') return;   // cada entidad ve solo lo suyo: sin salida a la portada ni a otras entidades
-      if (v.k === 'portada') { h += li + '<a class="' + cls + '" href="' + RAIZ + '"' + (VISTA === 'portada' ? ' aria-current="page"' : '') + '>' + svg(v.ico || v.k) + v.t + '</a></li>'; return; }
       if (!ID) {   // en la portada todavía no hay entidad
         h += li + '<button type="button" class="' + cls + '" data-panel="entidades" data-destino="' + v.k + '">' + svg(v.ico || v.k) + v.t + '</button></li>';
         return;
