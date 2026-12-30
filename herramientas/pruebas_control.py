@@ -6,13 +6,17 @@ Uso:  python herramientas/pruebas_control.py              (sin red; corre en la 
 
 Termina con código 1 si alguna prueba falla. Cada prueba lleva el identificador del hallazgo que protege.
 """
+import base64
 import copy
 import datetime as dt
 import contextlib
+import hashlib
 import io
 import json
 import os
+import re
 import shutil
+import subprocess
 import sys
 import tempfile
 
@@ -430,6 +434,50 @@ def _():
         assert not malas, malas
     finally:
         shutil.rmtree(tmp)
+
+# ------------------------------------------------------------------ M11: política de contenido de las páginas
+@prueba("M11", "Política de contenido: autoriza solo los guiones de la página, se rehace si cambian y es opcional en cada portal")
+def _():
+    raiz = tempfile.mkdtemp()
+    herr = os.path.join(raiz, "herramientas")
+    os.makedirs(herr)
+    os.makedirs(os.path.join(raiz, "x"))
+    shutil.copyfile(os.path.join(AQUI, "insertar_marco.py"), os.path.join(herr, "insertar_marco.py"))
+    pag = os.path.join(raiz, "x", "index.html")
+
+    def correr(cuerpo, activa=True):
+        json.dump({"nombre": "P", "politica_contenido": activa}, open(os.path.join(herr, "portal.json"), "w", encoding="utf-8"))
+        if cuerpo is not None:
+            open(pag, "w", encoding="utf-8", newline="\n").write('<!doctype html><html><head><meta charset="utf-8"><title>t</title></head><body>' + cuerpo + "</body></html>")
+        r = subprocess.run([sys.executable, os.path.join(herr, "insertar_marco.py"), "x"], capture_output=True, text=True, encoding="utf-8")
+        assert r.returncode == 0, r.stderr
+        return open(pag, encoding="utf-8").read(), r.stdout
+
+    def huella(js):
+        return "'sha256-" + base64.b64encode(hashlib.sha256(js.encode("utf-8")).digest()).decode() + "'"
+    try:
+        s, _s = correr('<script>const a="ñ";</script><script type="application/json">{}</script>')
+        assert s.count("Content-Security-Policy") == 1 and huella('const a="ñ";') in s and huella("{}") not in s
+        assert s.index("Content-Security-Policy") < s.index("<script")            # la política va antes que cualquier guion
+        assert "'unsafe-inline'" not in s.split("script-src")[1].split(";")[0]
+        assert "politica_contenido" not in open(os.path.join(herr, "portal.js"), encoding="utf-8").read()
+        assert correr(None)[0] == s                                               # repetir no cambia nada
+        open(pag, "w", encoding="utf-8", newline="\n").write(s.replace('"ñ"', '"b"'))
+        s2, _s = correr(None)
+        assert s2.count("Content-Security-Policy") == 1 and huella('const a="b";') in s2 and huella('const a="ñ";') not in s2
+        s3, sal = correr('<a href="#" onclick="f()">x</a>')
+        assert "Content-Security-Policy" not in s3 and "::warning::" in sal       # no se rompe la página: queda sin política y avisa
+        assert "Content-Security-Policy" not in correr("<script>1</script>", activa=False)[0]
+    finally:
+        shutil.rmtree(raiz)
+
+
+@prueba("M11", "La página del control no trae eventos escritos en el HTML (la política de contenido los bloquearía)")
+def _():
+    html = open(os.path.join(AQUI, "plantilla_control_ro.html"), encoding="utf-8").read()
+    sin = re.sub(r"<script\b[^>]*>.*?</script>", "", html, flags=re.S)
+    assert not re.search(r"<[a-z][^<>]*\son[a-z]+\s*=", sin)
+
 
 # ------------------------------------------------------------------ M04
 @prueba("M04", "Vigilancia: una fuente ilegible no cuenta como novedad ni como «sin novedades» verificadas")

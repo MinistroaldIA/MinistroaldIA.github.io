@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-0BYM8vGn6vu+eqzqyS1PMNtRCxfWS1kaK2XLZZjIW30='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Control diario de Recursos Ordinarios</title>
 <meta name="description" content="Proyecto independiente. PIM, saldo por devengar, saldo proyectado al 31/12 y variación del devengado entre cortes de Recursos Ordinarios por unidad ejecutora.">
@@ -119,7 +120,7 @@ details.met{margin-top:10px}details.met summary{cursor:pointer;font:700 17px var
 details.met li{margin:4px 0;font-size:14.5px}
 .mtab{font-size:13.5px;margin-top:8px}.mtab td,.mtab th{white-space:normal;text-align:left;position:static}
 footer{margin:28px 0 30px;font-size:13px;color:var(--muted)}
-.sr{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sr:not(:focus){position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 :focus-visible{outline:3px solid #0f8f72;outline-offset:2px}
 @media (max-width:820px){.r4,.c4{grid-template-columns:1fr 1fr;gap:12px}.r4>div{border-left:0;padding:2px}.corte{align-items:flex-start;max-width:none}}
 @media (max-width:760px){
@@ -155,7 +156,7 @@ nav.top{margin-top:0}
 <meta property="og:type" content="website"><meta property="og:site_name" content="Ministro al Día"><meta property="og:title" content="Control diario de Recursos Ordinarios"><meta property="og:description" content="Proyecto independiente. PIM, saldo por devengar, saldo proyectado al 31/12 y variación del devengado entre cortes de Recursos Ordinarios por unidad ejecutora."><meta property="og:url" content="https://ministroaldia.github.io/minsa/ro/"><meta property="og:image" content="https://ministroaldia.github.io/herramientas/compartir.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="es_PE"><meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
-<a href="#cuadro" class="sr" onfocus="this.classList.remove('sr')" onblur="this.classList.add('sr')">Saltar al cuadro por unidad</a>
+<a href="#cuadro" class="sr">Saltar al cuadro por unidad</a>
 <header><div class="wrap"><div class="hcab">
 <div><div class="eyebrow" id="ent">Recursos Ordinarios</div>
 <h1>Control diario de Recursos Ordinarios</h1>
